@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d3a">
+<title>Kocaaaaaaaaam</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3efe6;--surface:#fffdf8;--ink:#1d2a24;--muted:#66736c;--accent:#1f4d3a;--accent-ink:#fff;--line:#d9d2c0;--sun:#f2b134;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--surface:#1b2620;--ink:#eef2ee;--muted:#9aaaa1;--accent:#7bd1a4;--accent-ink:#0c1a13;--line:#2c3a32}}
+:root[data-theme="dark"]{--bg:#121a16;--surface:#1b2620;--ink:#eef2ee;--muted:#9aaaa1;--accent:#7bd1a4;--accent-ink:#0c1a13;--line:#2c3a32;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;gap:10px}
+h1{font-size:2rem;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:2px 0 0;font-size:.95rem}
+.gear{background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.task{background:var(--surface);border:2px solid var(--line);border-radius:22px;padding:18px 12px;text-align:center;font:inherit;color:var(--ink);cursor:pointer;min-height:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:transform .12s,border-color .12s}
+.task:active{transform:scale(.96);border-color:var(--accent)}
+.task .em{font-size:2.4rem;line-height:1}
+.task .nm{font-weight:800;font-size:1.05rem}
+.task.new{border-style:dashed;color:var(--muted);background:transparent}
+.task:focus-visible,.gear:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}
+.panel h2{margin:0 0 10px;font-size:1.1rem}
+label{display:block;font-weight:700;font-size:.9rem;margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;resize:vertical;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px}
+.row input.sm{width:70px;flex:none;text-align:center}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;margin-top:12px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.hint{color:var(--muted);font-size:.85rem;margin:8px 0 0}
+.chip{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.chip button{background:none;border:0;color:var(--muted);font:inherit;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+.toast.on{opacity:1}
+.steps{margin:0 0 6px;padding-left:20px;font-size:.9rem;color:var(--muted);line-height:1.5}
+.steps b{color:var(--ink)}
+.found{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.found button{text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-weight:700}
+.found button small{display:block;color:var(--muted);font-weight:400}
+.task.busy{opacity:.55;pointer-events:none}
+.task.sent{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.task.sent .nm::after{content:" ✓"}
+.invite{margin-top:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:.9rem;word-break:break-all}
+.row .btn{flex:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>Kocaaaaaaaaam</h1><p class="sub" id="who">Bir göreve dokun, mesaj otomatik gitsin</p></div>
+<button class="gear" id="gear">Ayarlar</button>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<section class="panel" id="settings" hidden>
+<h2>Telegram ayarları</h2>
+<label for="name">Kişinin adı</label>
+<input id="name" placeholder="örn. Ayşe" autocomplete="off">
+<ol class="steps">
+<li>Telegram'da <b>@BotFather</b>'a yaz, <b>/newbot</b> de, bota bir ad ver ve sana verdiği <b>token</b>'ı kopyala.</li>
+<li>Aşağıya yapıştırıp <b>Botu bağla</b>'ya bas.</li>
+<li>Çıkan bağlantıyı kişiye gönder. Bağlantıyı açıp <b>Start</b>'a basması yeterli.</li>
+<li><b>Kişiyi bul</b>'a bas, çıkan kişiye dokun, kaydet.</li>
+</ol>
+<label for="token">Bot token</label>
+<input id="token" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="123456789:AAH...">
+<button class="btn ghost" id="connect" type="button">Botu bağla</button>
+<div class="invite" id="invite" hidden>
+<div id="inviteLink"></div>
+<div class="row"><button class="btn ghost" id="shareInv" type="button">Bağlantıyı paylaş</button></div>
+</div>
+
+<label for="chat">Kişinin Telegram kimliği (Chat ID)</label>
+<input id="chat" inputmode="numeric" autocomplete="off" placeholder="Kişiyi bul'a basınca otomatik dolar">
+<button class="btn ghost" id="find" type="button">Kişiyi bul</button>
+<div class="found" id="found"></div>
+<p class="hint">Kişi bota Start'a bastıktan sonra bul. Telegram bu kayıtları yaklaşık 24 saat tutar.</p>
+<div class="row"><button class="btn" id="save">Kaydet</button><button class="btn ghost" id="test" type="button">Test mesajı gönder</button></div>
+
+<h2 style="margin-top:22px" id="addTitle">Yeni görev ekle</h2>
+<label for="newNm">Görev adı</label>
+<div class="row">
+<input class="sm" id="newEm" placeholder="🧺" maxlength="4" aria-label="Emoji">
+<input id="newNm" placeholder="örn. Çöpü at" aria-label="Görev adı">
+</div>
+<label for="newMsg">Gönderilecek mesaj</label>
+<textarea id="newMsg" rows="3" placeholder="örn. Merhaba! Çamaşırları asar mısın? Teşekkürler 🙏"></textarea>
+<p class="hint">Mesajın tamamını sen yazarsın. Boş bırakırsan "Merhaba! Senden bir ricam var: görev adı. Teşekkürler 🙏" gider. Kişinin adını eklemek için {isim} yaz.</p>
+<div class="row"><button class="btn" id="add">Görevi ekle</button><button class="btn ghost" id="cancel" hidden>Vazgeç</button></div>
+<div id="list"></div>
+<button class="btn ghost" id="reset">Görevleri varsayılana döndür</button>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const DEFAULTS=[
+{e:"💧",n:"Su getir",m:"Merhaba! Senden bir ricam var: su getirir misin? Teşekkürler 💧"},
+{e:"🍽️",n:"Bulaşıkları yıka",m:"Merhaba! Senden bir ricam var: bulaşıkları yıkar mısın? Teşekkürler 🍽️"},
+{e:"🧹",n:"Süpür",m:"Merhaba! Senden bir ricam var: evi süpürür müsün? Teşekkürler 🧹"},
+{e:"🗑️",n:"Çöpü at",m:"Merhaba! Senden bir ricam var: çöpü atar mısın? Teşekkürler 🗑️"},
+{e:"☕",n:"Çay yap",m:"Merhaba! Senden bir ricam var: çay yapar mısın? Teşekkürler ☕"},
+{e:"🛒",n:"Market alışverişi",m:"Merhaba! Senden bir ricam var: marketten alışveriş yapar mısın? Teşekkürler 🛒"}];
+const KEY="ricalar-v2";
+let state={name:"",token:"",chatId:"",bot:"",tasks:JSON.parse(JSON.stringify(DEFAULTS))};
+try{const s=localStorage.getItem(KEY);if(s)state=Object.assign(state,JSON.parse(s))}catch(e){}
+delete state.phone;
+let editIdx=-1,busy=false;
+const $=id=>document.getElementById(id);
+function persist(){try{const{tokenTmp,...s}=state;localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+let tt;function toast(t,ms){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("on"),ms||2400)}
+const ready=()=>!!(state.token&&state.chatId);
+
+async function tg(method,body){
+const r=await fetch("https://api.telegram.org/bot"+encodeURIComponent(state.tokenTmp||state.token)+"/"+method,{
+method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+let d;try{d=await r.json()}catch(e){d={ok:false,error_code:r.status,description:"bad response"}}
+return d}
+function errText(d){
+const c=d&&d.error_code;
+if(c===401||c===404)return"Bot token hatalı. Tekrar kopyala.";
+if(c===403)return"Kişi botu başlatmamış veya engellemiş. Bağlantıyı açıp Start'a basmalı.";
+if(c===400)return"Kişi bulunamadı. Kişiyi yeniden bul.";
+if(c===429)return"Çok hızlı gönderdin, biraz bekle.";
+return"Gönderilemedi: "+((d&&d.description)||"bilinmeyen hata")}
+
+function resetForm(){editIdx=-1;$("newNm").value="";$("newEm").value="";$("newMsg").value="";$("add").textContent="Görevi ekle";$("cancel").hidden=true;$("addTitle").textContent="Yeni görev ekle"}
+function fillSettings(){$("name").value=state.name;$("token").value=state.token;$("chat").value=state.chatId;showInvite()}
+function showInvite(){
+const box=$("invite");
+if(!state.bot){box.hidden=true;return}
+const link="https://t.me/"+state.bot;
+$("inviteLink").textContent="Kişi şu bağlantıyı açıp Start'a basmalı: "+link;
+box.hidden=false;box.dataset.link=link}
+function openAdd(){$("settings").hidden=false;fillSettings();$("newNm").focus();$("addTitle").scrollIntoView({behavior:"smooth"})}
+function startEdit(i){const t=state.tasks[i];editIdx=i;$("settings").hidden=false;fillSettings();
+$("newEm").value=t.e;$("newNm").value=t.n;$("newMsg").value=t.m||"";
+$("add").textContent="Değişiklikleri kaydet";$("cancel").hidden=false;$("addTitle").textContent="Görevi düzenle";
+$("addTitle").scrollIntoView({behavior:"smooth"});$("newMsg").focus()}
+function render(){
+$("who").textContent=ready()?("Mesajlar şuna gidecek: "+(state.name||"Telegram kişisi")):"Önce Ayarlar'dan Telegram'ı bağla";
+$("grid").innerHTML="";
+state.tasks.forEach(t=>{
+const b=document.createElement("button");b.className="task";
+b.innerHTML='<span class="em"></span><span class="nm"></span>';
+b.querySelector(".em").textContent=t.e;b.querySelector(".nm").textContent=t.n;
+b.onclick=()=>send(t,b);$("grid").appendChild(b)});
+const p=document.createElement("button");p.className="task new";
+p.innerHTML='<span class="em">＋</span><span class="nm">Görev ekle</span>';
+p.onclick=()=>{resetForm();openAdd()};$("grid").appendChild(p);
+$("list").innerHTML="";
+state.tasks.forEach((t,i)=>{
+const d=document.createElement("div");d.className="chip";
+const s=document.createElement("span");s.textContent=t.e+" "+t.n;
+const act=document.createElement("span");
+const ed=document.createElement("button");ed.textContent="Düzenle";ed.onclick=()=>startEdit(i);
+const r=document.createElement("button");r.textContent="Sil";
+r.onclick=()=>{state.tasks.splice(i,1);persist();resetForm();render()};
+act.append(ed,r);d.append(s,act);$("list").appendChild(d)});
+}
+function buildMsg(t){
+let msg=t.m||("Merhaba! Senden bir ricam var: "+t.n+". Teşekkürler 🙏");
+return msg.split("{isim}").join(state.name||"")}
+async function send(t,btn){
+if(!ready()){$("settings").hidden=false;fillSettings();toast("Önce Telegram'ı bağla");$("token").focus();return}
+if(busy)return;busy=true;btn.classList.add("busy");
+try{
+const d=await tg("sendMessage",{chat_id:state.chatId,text:buildMsg(t)});
+if(d.ok){btn.classList.remove("busy");btn.classList.add("sent");toast("Gönderildi ✓");setTimeout(()=>btn.classList.remove("sent"),1400)}
+else toast(errText(d),4000)
+}catch(e){toast("İnternet yok, mesaj gitmedi.",3500)}
+finally{busy=false;btn.classList.remove("busy")}}
+
+$("gear").onclick=()=>{const p=$("settings");p.hidden=!p.hidden;if(!p.hidden)fillSettings()};
+$("connect").onclick=async()=>{
+const tok=$("token").value.trim();
+if(!/^\d+:[\w-]{20,}$/.test(tok)){toast("Token şuna benzemeli: 123456789:AAH...");return}
+state.tokenTmp=tok;
+try{
+const d=await tg("getMe");
+if(!d.ok){toast(errText(d),3500);return}
+state.token=tok;state.bot=d.result.username;persist();showInvite();toast("Bot bağlandı: @"+state.bot)
+}catch(e){toast("İnternet yok.")}
+finally{delete state.tokenTmp}};
+$("shareInv").onclick=async()=>{
+const link=$("invite").dataset.link;
+const text="Merhaba! Bu bağlantıyı aç ve Start'a bas: "+link;
+if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==="AbortError")return}}
+try{await navigator.clipboard.writeText(text);toast("Bağlantı kopyalandı")}catch(e){toast(link,5000)}};
+$("find").onclick=async()=>{
+const tok=$("token").value.trim()||state.token;
+if(!tok){toast("Önce token'ı yapıştır");return}
+state.tokenTmp=tok;const box=$("found");box.innerHTML="";
+try{
+const d=await tg("getUpdates",{limit:100});
+if(!d.ok){toast(errText(d),3500);return}
+const seen=new Map();
+d.result.forEach(u=>{const m=u.message;if(m&&m.chat&&m.chat.type==="private")seen.set(m.chat.id,m.chat)});
+if(!seen.size){toast("Kimse bulunamadı. Kişi bota Start'a bassın, sonra tekrar dene.",4500);return}
+seen.forEach((c,id)=>{
+const nm=[c.first_name,c.last_name].filter(Boolean).join(" ")||c.username||String(id);
+const b=document.createElement("button");b.type="button";b.textContent=nm;
+const sm=document.createElement("small");sm.textContent=(c.username?"@"+c.username+" · ":"")+id;b.appendChild(sm);
+b.onclick=()=>{$("chat").value=String(id);if(!$("name").value.trim())$("name").value=c.first_name||nm;box.innerHTML="";toast("Seçildi: "+nm+". Kaydet'e bas.")};
+box.appendChild(b)})
+}catch(e){toast("İnternet yok.")}
+finally{delete state.tokenTmp}};
+function saveConn(){
+const tok=$("token").value.trim(),chat=$("chat").value.trim().replace(/\s/g,"");
+if(!tok){toast("Token'ı yapıştır");return false}
+if(!/^-?\d+$/.test(chat)){toast("Kişiyi bul'a basıp kişiyi seç");return false}
+state.token=tok;state.chatId=chat;state.name=$("name").value.trim();persist();render();return true}
+$("save").onclick=()=>{if(saveConn()){$("settings").hidden=true;toast("Kaydedildi")}};
+$("test").onclick=async()=>{
+if(!saveConn())return;
+try{const d=await tg("sendMessage",{chat_id:state.chatId,text:"Test mesajı ✅ Kocaaaaaaaaam çalışıyor."});
+toast(d.ok?"Test mesajı gönderildi ✓":errText(d),d.ok?2400:4000)}catch(e){toast("İnternet yok.")}};
+$("add").onclick=()=>{
+const n=$("newNm").value.trim();if(!n){toast("Görev adını yaz");return}
+const t={e:$("newEm").value.trim()||"✅",n,m:$("newMsg").value.trim()};
+if(editIdx>=0){state.tasks[editIdx]=t;toast("Değişiklikler kaydedildi")}else{state.tasks.push(t);toast("Görev eklendi")}
+persist();resetForm();render()};
+$("cancel").onclick=resetForm;
+$("reset").onclick=()=>{state.tasks=JSON.parse(JSON.stringify(DEFAULTS));persist();resetForm();render();toast("Görevler sıfırlandı")};
+render();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+</body>
+</html>
